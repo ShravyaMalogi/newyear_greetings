@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Send me a lantern for 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Chelsea+Market&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;color:#fff3dc;font:18px/1.55 "Chelsea Market",sans-serif;background:radial-gradient(circle at 50% 30%,#1c0303,#3d0808 60%,#6b140c) fixed}
+main{max-width:430px;margin:auto;padding:30px 20px 60px;text-align:center}
+h1,h2{font-family:"Chelsea Market",sans-serif;font-weight:400;line-height:1.2}
+h1{font-size:2.6rem;color:#ffd583;text-shadow:0 0 22px #ff9d2e88}
+h2{font-size:1.35rem;margin-top:18px}
+#sky{position:relative;height:270px;overflow:hidden}
+#sky .l{position:absolute;animation:f 6s ease-in-out infinite alternate}
+@keyframes f{to{transform:translateY(-20px) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){#sky .l{animation:none}}
+.l{width:40px;height:52px;display:grid;place-items:center;font-size:20px;color:#fff;text-shadow:0 0 4px #000a;background:radial-gradient(circle at 50% 80%,#fff6c4,var(--c) 70%);filter:drop-shadow(0 0 10px var(--c));flex:none}
+.s0{border-radius:45% 45% 22% 22%}
+.s1{border-radius:50%}
+.s2{clip-path:polygon(50% 0,100% 28%,82% 100%,18% 100%,0 28%)}
+#preview{height:120px;display:grid;place-items:center}
+#preview .l{scale:2}
+.row{display:flex;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.row button{width:48px;height:48px;padding:0;background:#ffffff18;border:2px solid transparent;border-radius:12px;color:#fff;font-size:20px;display:grid;place-items:center}
+.row button[aria-pressed=true]{border-color:#ffd583;background:#ffffff33}
+.row .l{scale:.6}
+input,textarea,button{font:inherit;cursor:pointer}
+input,textarea,.go{width:100%;border-radius:14px;padding:11px 14px;margin-top:12px;border:1px solid #fff5;background:#ffffff14;color:inherit}
+input,textarea{cursor:text}
+::placeholder{color:#fff3dcaa}
+.go{background:#ffd583;color:#24163f;border:0}
+:focus-visible{outline:3px solid #fff}
+article{display:flex;gap:14px;text-align:left;background:#fff3dc;color:#2b1d3f;border-radius:16px;padding:16px;margin-top:14px}
+article p{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+#note{margin-top:10px}
+[hidden]{display:none!important}
+.l{display:block;width:40px;height:51px;border-radius:0;clip-path:none;background:none;filter:drop-shadow(0 0 9px var(--c))}
+.l svg{display:block;width:100%;height:100%}
+#hero{position:relative;height:100vh;height:100svh;min-height:600px;margin:-30px -20px 0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:0 28px}
+#hero h1{color:#fff;font-size:2.8rem}
+#hero a{color:#ffd583;margin-top:14px}
+#frame .l{position:absolute;animation:f 6s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){#frame .l{animation:none}}
+.step{min-height:80svh;display:flex;flex-direction:column;justify-content:center}
+.back{background:none;border:0;color:#ffd583;margin-top:10px;padding:8px}
+#mine{height:80px;display:grid;place-items:center}
+#mine .l{scale:1.3}
+#hero .go{position:relative}
+#open{min-height:0}
+#clock{position:relative;display:flex;justify-content:center;gap:8px;margin:20px 0 6px;font-size:1.6rem;color:#ffd583}
+#clock span{flex:1;max-width:76px;display:flex;flex-direction:column;align-items:center;padding:10px 0 8px;border-radius:40% 40% 22% 22%/26% 26% 16% 16%;background:radial-gradient(circle at 50% 100%,#ffb02e,#d9481f 50%,#6e140c);box-shadow:0 0 18px #ff7a1f88,inset 0 0 0 1px #ffd58366;font-size:.85rem;color:#ffe9c2}
+#clock b{font-weight:400;font-size:2rem;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 12px #ffd583}
+</style>
+</head>
+<body>
+<main>
+<header id="hero">
+  <div id="frame" aria-hidden="true"></div>
+  <h1 id="title"></h1>
+  <p id="intro">Your message stays sealed until midnight on 1 January, and only I can open it.</p>
+  <div id="clock" role="timer"></div>
+  <button class="go" type="button" id="start">Make your lantern</button>
+</header>
+<section id="make" class="step" hidden>
+  <h2>Make your lantern</h2>
+  <div id="preview"></div>
+  <div class="row" id="shape" role="group" aria-label="Shape"></div>
+  <div class="row" id="colour" role="group" aria-label="Colour"></div>
+  <button class="go" type="button" id="next">Next</button>
+  <button class="back" type="button">Back</button>
+</section>
+
+<form id="send" class="step" hidden>
+  <h2>Write your message</h2>
+  <div id="mine"></div>
+  <input id="name" placeholder="Your name" maxlength="40" required>
+  <textarea id="msg" rows="6" placeholder="Your wish or memory" maxlength="600" required></textarea>
+  <button class="go">Release lantern</button>
+  <button class="back" type="button">Back</button>
+</form>
+
+<section id="done" class="step" hidden>
+  <h2>Your lantern is in the sky</h2>
+  <div id="sky" aria-hidden="true"></div>
+  <button class="go" type="button" id="again">Back to start</button>
+</section>
+<form id="open" class="step" hidden>
+  <h2>Your lanterns</h2>
+  <input id="pass" type="password" placeholder="Your secret password" required>
+  <button class="go">Open my lanterns</button>
+</form>
+<p id="note" role="status"></p>
+<div id="list"></div>
+</main>
+<script>
+// =================================
+const YOUR_NAME = "Tisha";
+const SUPABASE_URL = "https://mccopvfmzcdovvbjzund.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Ivww5UR53zN_knZI8N-Erw_2guLe832";
+// ==================================
+const UNLOCK = new Date("2027-01-01T00:00:00+05:30");
+const COLOURS = ["#ff8a1f", "#f0432c", "#e0407a", "#9b5cf6", "#ffc21a"];
+const $ = id => document.getElementById(id);
+const owner = location.hash === "#open";
+const pick = { colour: 0, shape: 0 };
+const code = () => `${pick.colour}${pick.shape}0`;
+
+const PATHS = [
+  "M30 3C52 3 59 18 56 34L46 70H14L4 34C1 18 8 3 30 3Z",
+  "M30 8C70 8 58 64 44 70H16C2 64-10 8 30 8Z",
+  "M30 2C46 2 51 12 50 24L44 70H16L10 24C9 12 14 2 30 2Z"
+];
+let uid = 0;
+function lantern(style) {
+  const [c, s] = style.split("").map(Number);
+  const el = document.createElement("span"), id = "g" + uid++;
+  el.className = "l";
+  el.style.setProperty("--c", COLOURS[c]);
+  el.innerHTML = `<svg viewBox="0 0 60 76"><radialGradient id="${id}" cx=".5" cy=".85" r=".85"><stop stop-color="#fff7a8"/><stop offset=".5" stop-color="${COLOURS[c]}"/><stop offset="1" stop-color="#8e1b12"/></radialGradient><path d="${PATHS[s]}" fill="url(#${id})"/><path d="M30 6Q14 34 22 69M30 6Q46 34 38 69M30 6V69" fill="none" stroke="#7a1608" stroke-opacity=".3"/><ellipse cx="30" cy="70" rx="15" ry="4" fill="#7a1608"/><ellipse cx="30" cy="70" rx="7" ry="2" fill="#fff3a0"/></svg>`;
+  return el;
+}
+
+// Big lanterns framing the title: [left %, top %, width px, style]
+[[-8,6,104,"000"],[27,2,66,"400"],[56,7,46,"000"],[75,-2,110,"100"],[82,27,38,"400"],[3,27,30,"100"],
+ [-7,73,92,"400"],[26,84,58,"100"],[49,90,30,"000"],[68,75,100,"000"],[18,70,26,"400"]].forEach(([x, y, w, st], i) => {
+  const el = lantern(st);
+  Object.assign(el.style, { left: x + "%", top: y + "%", width: w + "px", height: w * 1.27 + "px", animationDelay: -i + "s" });
+  $("frame").append(el);
+});
+
+function choices(key, labels, draw) {
+  labels.forEach((label, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-label", label);
+    b.setAttribute("aria-pressed", i === 0);
+    b.append(draw(i));
+    b.onclick = () => {
+      pick[key] = i;
+      [...$(key).children].forEach((x, j) => x.setAttribute("aria-pressed", i === j));
+      $("preview").replaceChildren(lantern(code()));
+    };
+    $(key).append(b);
+  });
+}
+choices("shape", ["Classic", "Round", "Tall"], i => lantern(`0${i}0`));
+choices("colour", ["Orange", "Red", "Pink", "Purple", "Gold"], i => lantern(`${i}10`));
+$("preview").append(lantern(code()));
+
+async function call(fn, body = {}) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const t = await r.text();
+  if (!r.ok) throw new Error(JSON.parse(t || "{}").message || "Request failed");
+  return t ? JSON.parse(t) : null;
+}
+
+// Sample lanterns keep the sky full until friends' lanterns arrive.
+const SAMPLES = ["000","111","222","303","410","021","130","201","312","423","102","233"];
+function fillSky(real) {
+  const all = real.concat(SAMPLES.slice(real.length));
+  $("sky").replaceChildren(...all.map((style, i) => {
+    const el = lantern(style);
+    el.style.left = (i % 4) * 23 + 6 + (Math.floor(i / 4) % 2) * 10 + "%";
+    el.style.top = (Math.floor(i / 4) % 3) * 29 + 9 + (i % 2) * 6 + "%";
+    el.style.animationDelay = -(i % 7) + "s";
+    return el;
+  }));
+}
+const refresh = () => call("sky").then(rows => fillSky(rows.map(r => r.style))).catch(() => {});
+
+function tick() {
+  const s = Math.max(0, Math.floor((UNLOCK - Date.now()) / 1000));
+  if (!s) return void ($("clock").textContent = "Happy New Year 2027!");
+  const parts = [[Math.floor(s / 86400), "days"], [Math.floor(s / 3600) % 24, "hours"], [Math.floor(s / 60) % 60, "mins"], [s % 60, "secs"]];
+  $("clock").innerHTML = parts.map(([n, word]) => `<span><b>${String(n).padStart(2, "0")}</b>${word}</span>`).join("");
+}
+
+$("title").textContent = owner ? "Your lanterns" : `Send ${YOUR_NAME} a lantern`;
+if (owner) { $("hero").hidden = true; $("open").hidden = false; }
+addEventListener("hashchange", () => { if ((location.hash === "#open") !== owner) location.reload(); });
+
+const STEPS = ["hero", "make", "send", "done"];
+function show(step) {
+  STEPS.forEach(id => $(id).hidden = id !== step);
+  if (step === "send") $("mine").replaceChildren(lantern(code()));
+  scrollTo(0, 0);
+}
+function go(step) { history.pushState({ step }, ""); show(step); }
+addEventListener("popstate", e => { if (!owner) show(e.state?.step || "hero"); });
+$("start").onclick = () => go("make");
+$("next").onclick = () => go("send");
+$("again").onclick = () => go("hero");
+document.querySelectorAll(".back").forEach(b => b.onclick = () => history.back());
+
+$("send").onsubmit = async e => {
+  e.preventDefault();
+  const b = e.target.querySelector(".go");
+  $("note").textContent = "";
+  b.disabled = true;
+  try {
+    await call("send_wish", { p_name: $("name").value, p_msg: $("msg").value, p_style: code() });
+    $("name").value = $("msg").value = "";
+    $("note").textContent = "";
+    await refresh();
+    go("done");
+  } catch {
+    $("note").textContent = "It didn’t send. Check your internet and try again.";
+  }
+  b.disabled = false;
+};
+
+$("open").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const rows = await call("open_wishes", { p_pass: $("pass").value });
+    $("note").textContent = rows.length ? "" : "No lanterns yet. Share your link.";
+    $("list").replaceChildren(...rows.map(m => {
+      const a = document.createElement("article"), p = document.createElement("p");
+      p.textContent = `${m.message}\n\nFrom ${m.name}`;
+      a.append(lantern(m.style), p);
+      return a;
+    }));
+  } catch (err) { $("note").textContent = err.message; }
+};
+
+fillSky([]); tick(); setInterval(tick, 1000); refresh();
+</script>
+</body>
+</html>
